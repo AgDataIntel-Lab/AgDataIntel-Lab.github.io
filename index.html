@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgDataIntel Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain academic lab site, laid out like the SmartDATA Lab template: separate pages, mission block, focus list, application list, funding strip
+   IDEA: a field station's soil-profile drawing used as the banner
+   PICTURE: crop rows over soil layers, moisture probes at depth, data rising to open, conditional, and restricted tiers
+   COLOUR and TYPE: white pages, deep soil banner and footer, UF orange accent, field green tags; Archivo + Source Sans 3
+   LAYOUT: sticky header with menu, one page visible at a time, centered section titles with a short rule */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15120f);--ink:light-dark(#231b14,#efe9e2);--mute:light-dark(#5f544a,#b3a89c);
+--soil:light-dark(#2e231a,#1d1712);--org:light-dark(#d9480f,#ff7a3d);--green:light-dark(#3f7a36,#79b56b);
+--blue:light-dark(#1769aa,#5fb0ef);--line:light-dark(#e6e0d9,#352d26);--card:light-dark(#faf8f6,#1d1915)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,5vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:600}
+h3{font-size:19px;font-weight:600}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}
+.alt{background:var(--card);border-block:1px solid var(--line)}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:20;background:var(--bg);padding:8px 12px}
+header{position:sticky;top:0;z-index:10;background:var(--soil);color:#f3ede6}
+header .wrap{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px);min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:Archivo;font-weight:700;font-size:20px;margin-right:auto}
+.logo svg{width:36px;height:36px;flex:none}
+.menu{display:flex;gap:4px 22px;flex-wrap:wrap}
+.menu a{color:#e9dfd3;text-decoration:none;font-weight:600;padding:10px 0;border-bottom:2px solid transparent}
+.menu a:hover,.menu a[aria-current=page]{color:#fff;border-bottom-color:var(--org)}
+.burger{display:none;background:none;border:1px solid #8a7866;color:#fff;min-height:44px;min-width:44px;border-radius:8px;font-size:20px;cursor:pointer}
+@media(max-width:860px){.burger{display:block}.menu{display:none;position:absolute;top:64px;left:0;right:0;background:var(--soil);flex-direction:column;padding:8px max(5vw,16px) 16px}.menu.open{display:flex}}
+.hero{position:relative;background:var(--soil);color:#f3ede6;overflow:hidden}
+.hero .fig{position:absolute;inset:0;opacity:.55}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(29,23,18,.82) 0%,rgba(29,23,18,.45) 70%)}
+.hero .in{z-index:1}
+.title.left h2::after{margin-left:0}
+.hero .fig svg{width:100%;height:100%}
+.hero .in{position:relative;max-width:1240px;margin:0 auto;padding:clamp(72px,12vw,150px) max(5vw,16px);text-align:center}
+.hero p{font-size:19px;max-width:62ch;margin:0 auto 26px;color:#efe6dc}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 24px;border-radius:6px;background:var(--org);color:#fff;font-weight:600;text-decoration:none;border:0;font-size:16px;cursor:pointer;font-family:inherit}
+.btn.ghost{background:transparent;border:1px solid var(--ink);color:var(--ink)}
+.title{text-align:center;margin-bottom:34px}
+.title h2::after{content:"";display:block;width:48px;height:3px;background:var(--org);margin:14px auto 0}
+.title p{color:var(--mute);max-width:66ch;margin:0 auto}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.ticks{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.ticks li{padding-left:30px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:7px;width:14px;height:14px;border-radius:50%;background:var(--org)}
+.ticks b{display:block}
+.pic{border-radius:12px;overflow:hidden;aspect-ratio:4/3;background:var(--card)}
+.pic svg{width:100%;height:100%;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:22px}
+.alt .card{background:var(--bg)}
+.card p{margin:.3em 0 0;color:var(--mute)}
+.ico{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:light-dark(#fde7dc,#3a2116);color:var(--org);margin-bottom:12px}
+.ico svg{width:24px;height:24px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:light-dark(#e8f1e6,#25331f);color:var(--green);margin:8px 6px 0 0}
+.fund{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.fund div{border:1px solid var(--line);border-radius:10px;padding:16px 22px;font-family:Archivo;font-weight:600;text-align:center;min-width:200px;background:var(--bg)}
+.fund small{display:block;font-family:"Source Sans 3";font-weight:400;color:var(--mute)}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+.person{display:flex;gap:14px;align-items:flex-start}
+.av{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-family:Archivo;font-weight:700;color:#fff;background:#7a5c42}
+.person .role{font-weight:600;color:var(--green);font-size:15px}
+.person p{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.pi{grid-column:1/-1;border-left:4px solid var(--org)}
+.pi .av{width:84px;height:84px;font-size:28px;background:var(--org)}
+.find{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}
+.find input{flex:1 1 260px;font:16px inherit;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pubs{list-style:none;padding:0;margin:0}
+.pubs li{padding:16px 0;border-bottom:1px solid var(--line)}
+.pubs .y{font-family:Archivo;font-weight:700;color:var(--org);margin-right:8px}
+.pubs .t{font-weight:600}
+.pubs .m{color:var(--mute);font-size:15px}
+pre{overflow-x:auto;background:#1f1913;color:#e9e2d9;padding:18px;border-radius:10px;font-size:13.5px;line-height:1.5;max-height:420px}
+.draft{font-size:14px;color:var(--mute)}
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}
+footer{background:var(--soil);color:#cfc3b6;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
+footer a{color:#ffb38f}
+[data-page]{display:none}[data-page].on{display:block}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.drop{animation:rise 3.2s ease-in-out infinite}.drop:nth-of-type(2n){animation-delay:1.1s}.drop:nth-of-type(3n){animation-delay:2s}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:1}100%{transform:translateY(-120px);opacity:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap">
+  <a class="logo" href="#home" aria-label="AgDataIntel Lab home">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="9" fill="#d9480f"/><path d="M20 30V14" stroke="#fff" stroke-width="2.6"/><path d="M20 20q-8-2-9-10q7 1 9 8zM20 17q8-2 9-10q-7 1-9 8z" fill="#fff"/><path d="M8 31h24" stroke="#fff" stroke-width="2.6"/><circle cx="12" cy="31" r="2.4" fill="#fff"/><circle cx="28" cy="31" r="2.4" fill="#fff"/></svg>
+    AgDataIntel Lab
+  </a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="menu" aria-label="Menu">☰</button>
+  <nav class="menu" id="menu" aria-label="Main">
+    <a href="#research">Research</a><a href="#extension">Extension</a><a href="#team">The Team</a><a href="#tools">Tools &amp; Resources</a><a href="#publications">Publications</a><a href="#contact">Contact</a>
+  </nav>
+</div></header>
+
+<main id="main">
+
+<!-- HOME -->
+<div data-page="home">
+  <section class="hero">
+    <div class="fig" aria-hidden="true">
+      <svg viewBox="0 0 560 400" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4a63"/><stop offset="1" stop-color="#4b3829"/></linearGradient>
+          <g id="plant"><path d="M0 0 V-34" stroke="#7fbf6e" stroke-width="3"/><path d="M0 -14 q-16 -6 -20 -20 q14 2 20 14z" fill="#6aae5a"/><path d="M0 -22 q16 -6 20 -20 q-14 2 -20 14z" fill="#8bc879"/><path d="M0 0 v22 M0 8 l-9 12 M0 10 l9 10" stroke="#c7a57c" stroke-width="1.5" fill="none"/></g>
+        </defs>
+        <rect width="560" height="170" fill="url(#sky)"/>
+        <g stroke="#9fd0f5" stroke-width="1.5" stroke-dasharray="3 5" fill="none" opacity=".8"><path d="M120 230 C120 150 105 110 105 40"/><path d="M280 270 C280 160 280 110 280 40"/><path d="M440 320 C440 170 455 110 455 40"/></g>
+        <g fill="#9fd0f5"><circle class="drop" cx="120" cy="190" r="3.5"/><circle class="drop" cx="280" cy="200" r="3.5"/><circle class="drop" cx="440" cy="210" r="3.5"/></g>
+        <rect y="170" width="560" height="60" fill="#6b5039"/><rect y="230" width="560" height="60" fill="#56402e"/><rect y="290" width="560" height="110" fill="#3f2f22"/>
+        <path d="M0 170 H560" stroke="#a7825d" stroke-width="3"/>
+        <g transform="translate(0 170)"><use href="#plant" x="40"/><use href="#plant" x="80"/><use href="#plant" x="160"/><use href="#plant" x="200"/><use href="#plant" x="240"/><use href="#plant" x="320"/><use href="#plant" x="360"/><use href="#plant" x="400"/><use href="#plant" x="480"/><use href="#plant" x="520"/></g>
+        <g stroke="#d9d2c8" stroke-width="4"><path d="M120 160 V232"/><path d="M280 160 V272"/><path d="M440 160 V322"/></g>
+        <g fill="#9fd0f5" stroke="#f3ede6" stroke-width="2"><circle cx="120" cy="232" r="7"/><circle cx="280" cy="272" r="7"/><circle cx="440" cy="322" r="7"/></g>
+      </svg>
+    </div>
+    <div class="in">
+      <h1>Lab Mission</h1>
+      <p>The AgDataIntel Lab builds the data, models, and rules that let agricultural data move safely between growers, researchers, and technology providers. We model root zone soil moisture to guide irrigation, apply machine learning to farm operations, and study who owns, prices, and benefits from farm data, so that the value it creates sustains the overall value chain.</p>
+      <a class="btn" href="#research">Our research</a>
+    </div>
+  </section>
+
+  <section class="band"><div class="wrap split">
+    <div>
+      <div class="title left" style="text-align:left"><h2>Data and AI for agriculture</h2></div>
+      <ul class="ticks">
+        <li><b>Physics first</b>Accurately representing the physical relationships in a system matters more than the method used.</li>
+        <li><b>Specialized decision-making</b>Turning data into local knowledge that fits the place and the system it serves.</li>
+        <li><b>Data people can trust</b>QA/QC, data management, and traceable sharing for farms of every size.</li>
+        <li><b>Fair data governance</b>Ownership, pricing, and contract terms studied with social science, NLP, and LLMs.</li>
+        <li><b>Extension at the core</b>Real-world problems from Florida growers and extension agents drive what we build.</li>
+      </ul>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+      <div class="pic" aria-label="Illustration: scattered raw field data points refined into rising value, topped by a coin"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#2e231a"/><g fill="#9fd0f5"><circle cx="18" cy="40" r="3"/><circle cx="30" cy="62" r="2.5"/><circle cx="14" cy="84" r="3"/><circle cx="36" cy="100" r="2.5"/><circle cx="24" cy="118" r="3"/><circle cx="44" cy="76" r="2"/><circle cx="40" cy="44" r="2"/></g><path d="M52 40 L82 66 L82 92 L52 118Z" fill="#7a5c42"/><path d="M82 79h14" stroke="#9fd0f5" stroke-width="3"/><g fill="#3f7a36"><rect x="104" y="104" width="16" height="30" rx="2"/><rect x="126" y="88" width="16" height="46" rx="2"/><rect x="148" y="66" width="16" height="68" rx="2"/><rect x="170" y="44" width="16" height="90" rx="2" fill="#5a9a4c"/></g><path d="M104 134h84" stroke="#a7825d" stroke-width="2"/><circle cx="178" cy="26" r="13" fill="#f0b429" stroke="#fff3c4" stroke-width="2"/><text x="178" y="31" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="700" font-size="14" fill="#7a4a00">$</text></svg></div>
+      <div class="pic" aria-label="Illustration: farm data as a gem at the center of a value chain linking farm, provider, and market"><svg viewBox="0 0 200 150"><rect width="200" height="150" fill="#f4efe9"/><path d="M32 112 L100 60 L168 112" fill="none" stroke="#3a2b1f" stroke-width="2" stroke-dasharray="4 4"/><path d="M32 112 H168" stroke="#3a2b1f" stroke-width="2" stroke-dasharray="4 4"/><circle cx="32" cy="112" r="15" fill="#3f7a36"/><path d="M32 120v-12M32 112q-6-2-7-8q6 1 7 6zM32 110q6-2 7-8q-6 1-7 6z" stroke="#fff" fill="#fff" stroke-width="1.5"/><circle cx="168" cy="112" r="15" fill="#1769aa"/><path d="M161 118h14M163 118v-8h3v8M169 118v-12h3v12" stroke="#fff" stroke-width="2" fill="none"/><g transform="translate(100 56)"><g stroke="#f0b429" stroke-width="2"><path d="M0 -38v-8M27 -27l6-6M-27 -27l-6-6M38 0h8M-38 0h-8"/></g><path d="M-22 -8 L-12 -22 H12 L22 -8 L0 22Z" fill="#d9480f"/><path d="M-22 -8 H22 M-12 -22 L-6 -8 L0 22 L6 -8 L12 -22" fill="none" stroke="#ffd2bd" stroke-width="1.5"/></g><text x="100" y="140" text-anchor="middle" font-family="Source Sans 3,sans-serif" font-size="11" fill="#5f544a">farm → data → market</text></svg></div>
+    </div>
+  </div></section>
+
+  <section class="band alt"><div class="wrap">
+    <div class="title"><h2>We build data tools for…</h2></div>
+    <div class="grid" id="apps"></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>Funding sources</h2></div>
+    <div class="fund"><div>USDA NRCS<small>Conservation Innovation Grants</small></div><div>UF/IFAS<small>Agricultural and Biological Engineering</small></div><div>USDA NIFA<small>Agriculture and Food Research Initiative (AFRI)</small></div><div>FDACS / OAWP<small>Mini Grant</small></div></div>
+  </div></section>
+</div>
+
+<!-- RESEARCH -->
+<div data-page="research">
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>Research</h2><p>From the root zone to the data contract.</p></div>
+    <div class="grid" id="areas"></div>
+  </div></section>
+  <section class="band alt"><div class="wrap">
+    <div class="title"><h2>Current projects</h2></div>
+    <div class="grid" id="projlist"></div>
+  </div></section>
+</div>
+
+<!-- EXTENSION -->
+<div data-page="extension">
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>Extension</h2><p>We bring real-world challenges from Florida's growers and extension agents into the lab, and take tested tools and guidance back out.</p></div>
+    <div class="grid" id="extlist"></div>
+  </div></section>
+</div>
+
+<!-- TEAM -->
+<div data-page="team">
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>The Team</h2></div>
+    <div class="people" id="team"></div>
+  </div></section>
+  <section class="band alt"><div class="wrap">
+    <div class="title"><h2>Former Ph.D. students</h2></div>
+    <div class="people" id="alumni"></div>
+  </div></section>
+</div>
+
+<!-- TOOLS -->
+<div data-page="tools">
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>Tools &amp; Resources</h2><p>Software and data products the lab builds or supports.</p></div>
+    <div class="grid" id="toollist"></div>
+  </div></section>
+</div>
+
+<!-- PUBLICATIONS -->
+<div data-page="publications">
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>Selected publications</h2><p>Full list on <a href="https://scholar.google.com/citations?user=Xxwl5ZQAAAAJ">Google Scholar</a>.</p></div>
+    <ul class="pubs" id="publist"></ul>
+  </div></section>
+</div>
+
+<!-- CONTACT -->
+<div data-page="contact">
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>Contact</h2></div>
+    <div class="contact">
+      <div class="card"><h3>Dr. Ziwen Yu</h3><p><a href="mailto:ziwen.yu@ufl.edu">ziwen.yu@ufl.edu</a><br>352-294-7761</p></div>
+      <div class="card"><h3>Office</h3><p>259 Frazier Rogers Hall<br>1741 Museum Road<br>Gainesville, FL 32611</p></div>
+      <div class="card"><h3>Mailing address</h3><p>Department of Agricultural and Biological Engineering<br>P.O. Box 110570<br>Gainesville, FL 32611-0570</p></div>
+      <div class="card"><h3>Profiles</h3><p><a href="https://scholar.google.com/citations?user=Xxwl5ZQAAAAJ">Google Scholar</a><br><a href="https://orcid.org/0000-0003-3197-3262">ORCID 0000-0003-3197-3262</a><br><a href="https://abe.ufl.edu/people/faculty/ziwen-yu/">ABE faculty page</a></p></div>
+    </div>
+  </div></section>
+</div>
+
+</main>
+
+<footer class="band" style="padding-block:24px"><div class="wrap">
+  <span>© 2026 AgDataIntel Lab · Agricultural and Biological Engineering, University of Florida / IFAS</span>
+  <a href="#home">Back to top</a>
+</div></footer>
+
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const tags=k=>k.map(x=>`<span class="tag">${esc(x)}</span>`).join('');
+const icons={
+ drop:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z" fill="none" stroke="currentColor" stroke-width="2"/>',
+ doc:'<path d="M6 3h9l3 3v15H6z M9 10h6M9 14h6M9 18h4" fill="none" stroke="currentColor" stroke-width="2"/>',
+ cloud:'<path d="M7 18h10a4 4 0 0 0 0-8 6 6 0 0 0-11.5 1.5A3.5 3.5 0 0 0 7 18z M9 21l1-2M13 21l1-2" fill="none" stroke="currentColor" stroke-width="2"/>',
+ sensor:'<path d="M12 4v16M8 8a5 5 0 0 1 8 0M5 5a9 9 0 0 1 14 0" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="20" r="2" fill="currentColor"/>',
+ scale:'<path d="M12 4v16M7 20h10M4 8h16M7 8l-3 7h6zM17 8l-3 7h6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+ cow:'<rect x="4" y="8" width="16" height="9" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 17v3M17 17v3M4 9l-2-3M20 9l2-3" stroke="currentColor" stroke-width="2"/>',
+ chat:'<path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2"/>'
+};
+const ico=k=>`<div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${icons[k]}</svg></div>`;
+
+$('apps').innerHTML=[
+ ["drop","Precision irrigation","Root zone soil moisture models for vegetable farms."],
+ ["cloud","Water and climate","Hydrological modeling, weather generators, and climate impacts."],
+ ["sensor","IoT sensor networks","Real-time monitoring and QA/QC for networks such as FAWN."],
+ ["doc","Farm data governance","Data ownership, pricing, contracts, and policy."],
+ ["scale","Agriculture AI ethics","Investigating the policy, perspectives, and practices regarding AI management in agriculture."],
+ ["chat","Rural economies","Social media marketing and extension outreach."]
+].map(([i,t,d])=>`<div class="card">${ico(i)}<h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+
+const areas=[
+ ["Agricultural data governance","How agriculture technology providers (ATPs) write ownership, sharing, and reuse into their agreements. Our analysis of 160 ATP privacy policies and data agreements identifies derivative inequity: providers concede raw farm data to growers but keep the derivatives built from it. Methods include social studies, NLP and large language models, and blockchain platforms for secure farm data coordination.",["data ownership","contracts","data pricing","blockchain"]],
+ ["Responsible AI in agriculture","A systematic review of 104 documents maps 17 ethics concerns and traces them to four features of agriculture: epistemic pluralism, institutional fragmentation, commodity market dynamics, and Global South dependency.",["AI ethics","systematic review"]],
+ ["Smart irrigation and soil moisture","AI and physical models of root zone soil moisture (RZSM-IM) that turn sensor readings into irrigation decisions for vegetable farms, delivered to growers through the SI CropFit app. Funded by a USDA NRCS Conservation Innovation Grant.",["RZSM","decision support"]],
+ ["Water resources and climate","Smart water systems that combine hydrological modeling, climate data, and forecasts, including stochastic weather generators and downscaling of precipitation under climate change.",["hydrology","climate impacts"]],
+ ["IoT data quality and monitoring","Real-time IoT monitoring, pattern recognition, and QA/QC for sensor networks such as the Florida Automated Weather Network (FAWN), with data collection and management tools for small farms.",["IoT","QA/QC","FAWN"]],
+ ["Machine learning for farm operations","Deep learning, knowledge extraction, and image recognition for livestock and crop operations, and smart agriculture systems with autonomous machinery and data-driven control.",["deep learning","computer vision","autonomy"]],
+ ["Open agricultural data ecosystems","Tiered open, conditional, and restricted access to public agricultural data products such as FAWN, the Florida Soil Moisture Sensor Network, SI CropFit, and ShinyAnimalCV, with governance designed before infrastructure.",["open source","data sharing"]],
+ ["AI tools for extension","Generative AI tools that support social science studies, contract drafting and negotiation, traceable data sharing, and a reviewed knowledge base on disaster monitoring and recovery for extension audiences.",["GenAI","extension"]]
+];
+$('areas').innerHTML=areas.map(([t,d,k])=>`<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p>${tags(k)}</div>`).join('');
+
+$('projlist').innerHTML=[
+ ["RZSM-IM and SI CropFit","USDA NRCS Conservation Innovation Grant (completed award). Root zone soil moisture model embedded in the SI CropFit irrigation app."],
+ ["Farm data rights in ATP agreements","Corpus study of 160 privacy policies and data agreements, with a companion NLP and knowledge graph method."],
+ ["Pricing data in agricultural data partnerships","Ph.D.-level research on how farm data should be valued when growers, universities, and providers share it. With Adam Watson."],
+ ["Social media marketing for Florida's rural economy","Study of social media marketing in agriculture, with Newberry, FL as the study area. With Adam Watson, Yu, and Julie Smith."],
+ ["Disaster recovery knowledge base","AI search paired with a reviewed, dated knowledge base that explains how agencies share disaster monitoring, reporting, and recovery information."]
+].map(([t,d])=>`<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p></div>`).join('');
+
+$('extlist').innerHTML=[
+ ["Enhancing the Linked Intelligence System for Sustainable Agriculture","Connects data, models, and people so growers and rural communities can act on timely information.",["social media marketing","precision irrigation","QA/QC for IoT networks"]],
+ ["Pioneering the Governance of Agricultural Data","Helps producers, researchers, and technology providers set fair terms for sharing and using farm data.",["data ownership","data pricing","contract negotiation","policy making"]]
+].map(([t,d,k])=>`<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p>${tags(k)}</div>`).join('');
+
+const ini=n=>n.replace(/^Dr\.\s*/,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('');
+const person=(n,r,d,cls='')=>`<div class="card person ${cls}"><div class="av" aria-hidden="true">${esc(ini(n))}</div><div><h3 style="margin:0">${esc(n)}</h3><div class="role">${esc(r)}</div><p>${esc(d)}</p></div></div>`;
+$('team').innerHTML=person("Dr. Ziwen Yu","Manager · Assistant Professor, Big Data Analytics","Applies data science and AI to food production and its social effects, with a focus on long-term sustainability in digital agriculture. Ph.D., Environmental Engineering, Drexel University (2014); B.S., Environmental Engineering, Tongji University (2005). Before joining UF in 2019, he was a research and data scientist at Drexel University and a healthcare data analyst at Precision for Value.","pi");
+$('alumni').innerHTML=[
+ ["Dr. Chi Zhang","Ph.D. alumnus","Now: Postdoctoral researcher, Texas Tech University"],
+ ["Dr. Songzi Wu","Ph.D. alumnus","Now: Postdoctoral researcher, University of Florida"],
+ ["Dr. Younghoo Cho","Ph.D. alumnus","Now: Software Engineer and System Engineering, Hyundai AutoEver America"]
+].map(([n,r,d])=>person(n,r,d)).join('');
+
+$('toollist').innerHTML=[
+ ["drop","SI CropFit","Smart irrigation app for growers, built on the root zone soil moisture model (RZSM-IM).",["app","irrigation"]],
+ ["sensor","FAWN data QA/QC","Quality assurance and control methods for the Florida Automated Weather Network.",["IoT","data quality"]],
+ ["doc","Farm data agreement corpus","Coded collection of 160 ATP privacy policies and data agreements used in our governance studies.",["dataset","NLP"]]
+].map(([i,t,d,k])=>`<div class="card">${ico(i)}<h3>${esc(t)}</h3><p>${esc(d)}</p>${tags(k)}</div>`).join('');
+
+const pubs=[
+ ["2026","Yu, Z., Watson, A., Zheng, Q. P., & Semenov, A.","Social media marketing's emerging role in agricultural development and rural economic transformation: A literature review.","Journal of Marketing Analytics.","10.1057/s41270-026-00476-0"],
+ ["2025","Yu, Z., Hou, E., Pompeo, J., Huffaker, R., Wang, M., & Zhao, Y.","Agriculture technology providers' perspectives of data rights and obligations in agriculture reflected by farm data value chain.","Sustainable Futures, 9, 100585.","10.1016/j.sftr.2025.100585"],
+ ["2022","Yu, Z., Montalto, F., Jacobson, S., Lall, U., Bader, D., & Horton, R.","Stochastic downscaling of hourly precipitation series from climate change projections.","Water Resources Research, 58(10), e2022WR033140.","10.1029/2022WR033140"],
+ ["2018","Yu, Z., Miller, S., Montalto, F., & Lall, U.","The bridge between precipitation and temperature – Pressure Change Events: Modeling future non-stationary precipitation.","Journal of Hydrology, 562, 346–357.","10.1016/j.jhydrol.2018.05.014"]
+];
+const renderPubs=q=>{q=q.trim().toLowerCase();const r=pubs.filter(p=>!q||p.join(' ').toLowerCase().includes(q));
+ $('publist').innerHTML=r.length?r.map(([y,a,t,v,d])=>`<li><div class="t"><span class="y">${esc(y)}</span>${esc(t)}</div><div class="m">${esc(a)} <i>${esc(v)}</i> <a href="https://doi.org/${esc(d)}">doi:${esc(d)}</a></div></li>`).join(''):'<li class="draft">No publications match.</li>'};
+renderPubs('');
+
+const pages=[...document.querySelectorAll('[data-page]')].map(p=>p.dataset.page);
+const menu=$('menu'),burger=$('burger');
+const route=()=>{const h=location.hash.slice(1);const p=pages.includes(h)?h:'home';
+ document.querySelectorAll('[data-page]').forEach(el=>el.classList.toggle('on',el.dataset.page===p));
+ menu.querySelectorAll('a').forEach(a=>{if(a.getAttribute('href')==='#'+p)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ menu.classList.remove('open');burger.setAttribute('aria-expanded','false');window.scrollTo(0,0)};
+window.addEventListener('hashchange',route);route();
+burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(o))});
+}
+</script>
+</body>
+</html>
