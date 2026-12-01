@@ -196,6 +196,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <div class="title"><h2>Former Ph.D. students</h2></div>
     <div class="people" id="alumni"></div>
   </div></section>
+  <section class="band"><div class="wrap">
+    <div class="title"><h2>Former M.S. students</h2></div>
+    <div class="people" id="msalumni"></div>
+  </div></section>
 </div>
 
 <!-- TOOLS -->
@@ -285,12 +289,15 @@ $('extlist').innerHTML=[
 ].map(([t,d,k])=>`<div class="card"><h3>${esc(t)}</h3><p>${esc(d)}</p>${tags(k)}</div>`).join('');
 
 const ini=n=>n.replace(/^Dr\.\s*/,'').split(/\s+/).map(w=>w[0]).slice(0,2).join('');
-const person=(n,r,d,cls='',img='')=>`<div class="card person ${cls}">${img?`<img class="av" src="${esc(img)}" alt="Photo of ${esc(n)}">`:`<div class="av" aria-hidden="true">${esc(ini(n))}</div>`}<div><h3 style="margin:0">${esc(n)}</h3><div class="role">${esc(r)}</div><p>${esc(d)}</p></div></div>`;
+const person=(n,r,d,cls='',img='')=>`<div class="card person ${cls}">${img?`<img class="av" src="${esc(img)}" alt="Photo of ${esc(n)}">`:`<div class="av" aria-hidden="true">${esc(ini(n))}</div>`}<div><h3 style="margin:0">${esc(n)}</h3>${r?`<div class="role">${esc(r)}</div>`:''}<p>${esc(d)}</p></div></div>`;
 $('team').innerHTML=person("Dr. Ziwen Yu","Manager · Assistant Professor, Big Data Analytics","Dr. Ziwen Yu is an Assistant Professor and State Extension Specialist in the Department of Agricultural and Biological Engineering at the University of Florida/IFAS. Dr. Yu's program focuses on agricultural data resilience, meaning the ability of data systems to stay reliable, trusted and fairly governed when technology, the environment or the economy shifts. The work spans IoT data quality, explainable machine learning for soil moisture and hydrology, and the governance of farm data through GenAI-assisted contracting tools and blockchain-based traceable data sharing.","pi","https://abe.ufl.edu/media/abeufledu/images/faculty/500x550/Yu_Z-500x550.jpg");
 $('alumni').innerHTML=[
- ["Dr. Chi Zhang","Ph.D. alumnus","Now: Postdoctoral researcher, Texas Tech University"],
- ["Dr. Songzi Wu","Ph.D. alumnus","Now: Postdoctoral researcher, University of Florida"],
- ["Dr. Younghoo Cho","Ph.D. alumnus","Now: Software Engineer and System Engineering, Hyundai AutoEver America"]
+ ["Dr. Chi Zhang","","Now: Postdoctoral researcher, Texas Tech University"],
+ ["Dr. Songzi Wu","","Now: Postdoctoral researcher, University of Florida"],
+ ["Dr. Younghoo Cho","","Now: Software Engineer and System Engineering, Hyundai AutoEver America"]
+].map(([n,r,d])=>person(n,r,d)).join('');
+$('msalumni').innerHTML=[
+ ["Jean Pompeo","","Now: Ph.D. student, University of Florida"]
 ].map(([n,r,d])=>person(n,r,d)).join('');
 
 $('toollist').innerHTML=[
