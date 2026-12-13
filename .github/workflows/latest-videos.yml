@@ -1,0 +1,45 @@
+name: Update latest YouTube videos
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/latest-videos.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read channel feed and write videos.json
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request, xml.etree.ElementTree as ET
+          url = "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ3hIbS0HV8_zQH2v1mdh7Q"
+          ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
+          root = ET.fromstring(urllib.request.urlopen(url, timeout=30).read())
+          vids = []
+          for e in root.findall("a:entry", ns)[:5]:
+              vids.append({
+                  "id": e.find("yt:videoId", ns).text,
+                  "title": e.find("a:title", ns).text,
+                  "published": e.find("a:published", ns).text,
+              })
+          with open("videos.json", "w") as f:
+              json.dump(vids, f, indent=1, ensure_ascii=False)
+          print(len(vids), "videos")
+          PY
+      - name: Commit if changed
+        run: |
+          if [ -n "$(git status --porcelain videos.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add videos.json
+            git commit -m "Update latest YouTube videos"
+            git push
+          fi

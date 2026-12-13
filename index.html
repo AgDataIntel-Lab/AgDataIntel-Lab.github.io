@@ -103,7 +103,10 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .soc{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;text-decoration:none}
 .soc .ico{margin:0}
 .soc:hover .ico{background:var(--org);color:#fff}
-.vid{margin:18px 0 0;max-width:880px}
+.vids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:18px}
+.vid{margin:0}
+.vid figcaption{font-size:15px;font-weight:600;margin-top:6px;color:var(--ink)}
+.vid figcaption small{display:block;font-weight:400;color:var(--mute)}
 .vid iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:8px;background:#000}
 </style>
 </head>
@@ -200,7 +203,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
       <div class="card"><h3>Agriculture Data Stories</h3>
         <p>Each episode turns public USDA statistics into a short animated story about how American farming is changing, starting with how U.S. farm numbers by size class shifted from 1990 to 2025. The data behind every episode is shared openly on <a href="https://github.com/Ag-NR-DataIntelligence/ag-data-stories">GitHub</a>, organized by topic and geography.</p>
         <span class="tag">USDA data</span><span class="tag">short videos</span><span class="tag">open data</span>
-        <figure class="vid"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUJ3hIbS0HV8_zQH2v1mdh7Q" title="Latest videos from the Fun Facts in Agriculture Data channel" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></figure>
+        <div class="vids" id="vids" aria-live="polite"></div>
       </div>
     </div>
   </div></section>
@@ -344,6 +347,21 @@ const route=()=>{const h=location.hash.slice(1);const p=pages.includes(h)?h:'hom
  menu.classList.remove('open');burger.setAttribute('aria-expanded','false');window.scrollTo(0,0)};
 window.addEventListener('hashchange',route);route();
 burger.addEventListener('click',()=>{const o=menu.classList.toggle('open');burger.setAttribute('aria-expanded',String(o))});
+}
+
+{
+const box=document.getElementById('vids');
+const PL='UUJ3hIbS0HV8_zQH2v1mdh7Q';
+const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr=(src,t)=>`<iframe src="${src}" title="${e(t)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+const fallback=()=>{box.innerHTML=`<figure class="vid">${fr('https://www.youtube-nocookie.com/embed/videoseries?list='+PL,'Latest videos from the Fun Facts in Agriculture Data channel')}<figcaption>Latest uploads</figcaption></figure>`};
+const show=v=>{v=(Array.isArray(v)?v:[]).filter(x=>x&&/^[\w-]{11}$/.test(x.id)).slice(0,5);
+ if(!v.length)return fallback();
+ box.innerHTML=v.map(x=>{const d=x.published?new Date(x.published).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'}):'';
+  return `<figure class="vid">${fr('https://www.youtube-nocookie.com/embed/'+x.id,x.title||'YouTube video')}<figcaption>${e(x.title||'')}${d?`<small>${e(d)}</small>`:''}</figcaption></figure>`}).join('')};
+const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+get('https://raw.githubusercontent.com/AgDataIntel-Lab/AgDataIntel-Lab.github.io/main/videos.json')
+ .catch(()=>get('videos.json')).then(show).catch(fallback);
 }
 </script>
 </body>
