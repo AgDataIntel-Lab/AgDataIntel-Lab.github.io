@@ -19,17 +19,54 @@ jobs:
       - name: Read channel feed and write videos.json
         run: |
           python3 - <<'PY'
-          import json, urllib.request, xml.etree.ElementTree as ET
-          url = "https://www.youtube.com/feeds/videos.xml?channel_id=UCJ3hIbS0HV8_zQH2v1mdh7Q"
+          import json, re, urllib.request, urllib.error, xml.etree.ElementTree as ET
+          CHANNEL = "UCJ3hIbS0HV8_zQH2v1mdh7Q"
+          PLAYLIST_TITLE = "Ag Data Stories: U.S. Farm Data, Explained"
+          PLAYLIST_ID = ""  # set this to skip the lookup by title
+          UA = {"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en"}
+
+          def get(url):
+              return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30).read().decode("utf-8", "replace")
+
+          pid = PLAYLIST_ID
+          if not pid:
+              page = get(f"https://www.youtube.com/channel/{CHANNEL}/playlists")
+              t = json.dumps(PLAYLIST_TITLE)[1:-1]
+              i = page.find(t)
+              if i < 0:
+                  raise SystemExit(f"Playlist '{PLAYLIST_TITLE}' not found on the channel's playlists page")
+              ids = [(abs(m.start() - i), m.group(1)) for m in re.finditer(r'"(?:playlistId|contentId)":"((?:PL)[\w-]+)"', page)]
+              if not ids:
+                  raise SystemExit("No playlist IDs found on the channel's playlists page")
+              pid = min(ids)[1]
+          print("playlist", pid)
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *a, **k):
+                  return None
+          opener = urllib.request.build_opener(NoRedirect)
+          def is_short(vid, title):
+              if "#shorts" in title.lower():
+                  return True
+              try:
+                  r = opener.open(urllib.request.Request(f"https://www.youtube.com/shorts/{vid}", headers=UA, method="HEAD"), timeout=20)
+                  return r.status == 200
+              except urllib.error.HTTPError:
+                  return False
+
           ns = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015"}
-          root = ET.fromstring(urllib.request.urlopen(url, timeout=30).read())
-          vids = []
-          for e in root.findall("a:entry", ns)[:5]:
-              vids.append({
-                  "id": e.find("yt:videoId", ns).text,
-                  "title": e.find("a:title", ns).text,
-                  "published": e.find("a:published", ns).text,
-              })
+          root = ET.fromstring(get(f"https://www.youtube.com/feeds/videos.xml?playlist_id={pid}"))
+          entries = []
+          for e in root.findall("a:entry", ns):
+              vid = e.find("yt:videoId", ns).text
+              title = e.find("a:title", ns).text or ""
+              if is_short(vid, title):
+                  continue
+              entries.append({"id": vid, "title": title, "published": e.find("a:published", ns).text})
+          entries.sort(key=lambda x: x["published"], reverse=True)
+          vids = entries[:5]
+          if not vids:
+              raise SystemExit("No full-length videos found; leaving videos.json unchanged")
           with open("videos.json", "w") as f:
               json.dump(vids, f, indent=1, ensure_ascii=False)
           print(len(vids), "videos")
