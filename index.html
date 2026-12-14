@@ -363,6 +363,18 @@ const get=u=>fetch(u,{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json
 get('https://raw.githubusercontent.com/AgDataIntel-Lab/AgDataIntel-Lab.github.io/main/videos.json')
  .catch(()=>get('videos.json')).then(show).catch(fallback);
 }
+
+{
+const gcPath=()=>{const p=location.hash.slice(1);return '/'+(p||'home')};
+const gcCount=()=>{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:gcPath()})};
+window.addEventListener('hashchange',gcCount);
+const s=document.createElement('script');
+s.async=true;s.src='https://gc.zgo.at/count.js';
+s.dataset.goatcounter='https://addataintel.goatcounter.com/count';
+s.dataset.goatcounterSettings='{"no_onload":true}';
+s.onload=gcCount;
+document.body.appendChild(s);
+}
 </script>
 </body>
 </html>
